@@ -1,0 +1,83 @@
+
+#include <16f876a.h>
+#device *=16 adc=8
+
+#FUSES NOWDT                    //No Watch Dog Timer
+#FUSES HS                       //High speed Osc (> 4mhz for PCM/PCH) (>10mhz for PCD)
+#FUSES NOPUT                    //No Power Up Timer
+#FUSES NOPROTECT                //Code not protected from reading
+#FUSES NODEBUG                  //No Debug mode for ICD
+#FUSES NOBROWNOUT               //No brownout reset
+#FUSES NOLVP                    //No low voltage prgming, B3(PIC16) or B5(PIC18) used for I/O
+#FUSES NOCPD                    //No EE protection
+#FUSES NOWRT                    //Program memory not write protected
+#FUSES RESERVED                 //Used to set the reserved FUSE bits
+
+#use delay(clock=7370000)
+#byte PORTC = 0x07
+#byte PORTA = 0X05
+#byte PORTB = 0x06
+
+#bit floor1 = PORTA.2
+#bit floor2 = PORTA.4
+#bit floor3 = PORTA.5
+#bit floor4 = PORTC.0
+#bit MF     = PORTC.1
+#bit MR     = PORTC.3
+#bit  CW    = PORTC.4
+#bit  CCW   = PORTC.5
+#bit  ERROR = PORTC.6
+#bit G = PORTC.7
+#define MAX_CH_ADC  8
+unsigned int8 val = 0,adc_buffer[MAX_CH_ADC]; 
+unsigned int8 current_set= 100,current_feed;
+void docadc(int8 Num_ch)
+{
+   int8 f;
+   for(f=0;f< Num_Ch;f++)
+   {
+   set_adc_channel(f); 
+   delay_us(10);  
+   adc_buffer[f]= read_adc();
+   }
+}
+
+void display (void)
+{  
+   if(floor1 == 0){PORTB = 0xf9;G = 1;}
+   if(floor2 == 0){PORTB = 0xe4;G = 0;}
+   if(floor3 == 0){PORTB = 0xf0;G = 0;}
+   if(floor4 == 0){PORTB = 0xd9;G = 0;}
+   //if(current_feed > current_set){CW = 0;CCW = 0;ERROR = 1;}
+   //if(current_feed <= current_set){ERROR = 0;}
+}
+void main()
+{
+   set_tris_c(0x0B);
+   set_tris_a(0xff);
+   set_tris_b(0x00);
+   PORTC = 0x00;   
+   PORTB = 0xff;
+   G = 1;
+   setup_adc_ports(AN0);
+   setup_adc(ADC_CLOCK_DIV_2);
+   setup_timer_1(T1_DISABLED);
+   setup_timer_2(T2_DIV_BY_16,126,1);
+   setup_ccp1(CCP_PWM);
+   set_pwm1_duty(0);
+  
+   while(true)
+   {
+      docadc(2);
+      val = adc_buffer[0]/2;
+      current_feed = adc_buffer[1];
+      delay_us(10);
+      set_pwm1_duty(val);
+      //CW = 1;CCW =1;
+      
+      if(MF == 0){CW = 1;CCW =0;}
+      if(MR == 0){CW = 0;CCW =1;}    
+      if(MR == MF){CW = 0;CCW =0;} 
+       display();
+   }
+}

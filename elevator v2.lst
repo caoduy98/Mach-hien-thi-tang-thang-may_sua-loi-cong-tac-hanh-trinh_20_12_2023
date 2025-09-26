@@ -1,0 +1,561 @@
+CCS PCM C Compiler, Version 5.015, 5967               23-Feb-25 09:55
+
+               Filename:   D:\Code\Mach hien thi tang_sua loi cong tac hanh trinh_20_12_2023\Mach hien thi tang\elevator v2.lst
+
+               ROM used:   398 words (5%)
+                           Largest free fragment is 2048
+               RAM used:   32 (9%) at main() level
+                           36 (10%) worst case
+               Stack used: 2 locations
+               Stack size: 8
+
+*
+0000:  MOVLW  01
+0001:  MOVWF  0A
+0002:  GOTO   12C
+0003:  NOP
+....................  
+.................... #include <16f876a.h> 
+.................... //////////// Standard Header file for the PIC16F876A device //////////////// 
+.................... /////////////////////////////////////////////////////////////////////////// 
+.................... ////        (C) Copyright 1996, 2013 Custom Computer Services          //// 
+.................... //// This source code may only be used by licensed users of the CCS C  //// 
+.................... //// compiler.  This source code may only be distributed to other      //// 
+.................... //// licensed users of the CCS C compiler.  No other use, reproduction //// 
+.................... //// or distribution is permitted without written permission.          //// 
+.................... //// Derivative programs created using this software in object code    //// 
+.................... //// form are not restricted in any way.                               //// 
+.................... /////////////////////////////////////////////////////////////////////////// 
+.................... #device PIC16F876A 
+....................  
+.................... #list 
+....................  
+.................... #device *=16 adc=8 
+....................  
+.................... #FUSES NOWDT                    //No Watch Dog Timer 
+.................... #FUSES HS                       //High speed Osc (> 4mhz for PCM/PCH) (>10mhz for PCD) 
+.................... #FUSES NOPUT                    //No Power Up Timer 
+.................... #FUSES NOPROTECT                //Code not protected from reading 
+.................... #FUSES NODEBUG                  //No Debug mode for ICD 
+.................... #FUSES NOBROWNOUT               //No brownout reset 
+.................... #FUSES NOLVP                    //No low voltage prgming, B3(PIC16) or B5(PIC18) used for I/O 
+.................... #FUSES NOCPD                    //No EE protection 
+.................... #FUSES NOWRT                    //Program memory not write protected 
+.................... #FUSES RESERVED                 //Used to set the reserved FUSE bits 
+....................  
+.................... #use delay(clock=7370000) 
+*
+0026:  MOVLW  3B
+0027:  MOVWF  04
+0028:  BCF    03.7
+0029:  MOVF   00,W
+002A:  BTFSC  03.2
+002B:  GOTO   03A
+002C:  MOVLW  02
+002D:  MOVWF  78
+002E:  CLRF   77
+002F:  DECFSZ 77,F
+0030:  GOTO   02F
+0031:  DECFSZ 78,F
+0032:  GOTO   02E
+0033:  MOVLW  62
+0034:  MOVWF  77
+0035:  DECFSZ 77,F
+0036:  GOTO   035
+0037:  NOP
+0038:  DECFSZ 00,F
+0039:  GOTO   02C
+003A:  RETURN
+.................... #byte PORTC = 0x07 
+.................... #byte PORTA = 0X05 
+.................... #byte PORTB = 0x06 
+....................  
+.................... #bit floor1 = PORTA.2 
+.................... #bit floor2 = PORTA.4 
+.................... #bit floor3 = PORTA.5 
+.................... #bit floor4 = PORTC.0 
+.................... #bit MF     = PORTC.1 
+.................... #bit MR     = PORTC.3 
+.................... #bit  CW    = PORTC.4 
+.................... #bit  CCW   = PORTC.5 
+.................... #bit  ERROR = PORTC.6 
+.................... #bit G = PORTC.7 
+.................... #define MAX_CH_ADC  8 
+.................... #define FILTER_NUMBER   2000 
+....................  
+.................... unsigned int8 val = 0,adc_buffer[MAX_CH_ADC];  
+.................... unsigned int8 current_feed; 
+.................... unsigned int16 check_input[7] = {0}; 
+*
+013E:  BCF    03.5
+013F:  CLRF   2A
+0140:  CLRF   2B
+0141:  CLRF   2C
+0142:  CLRF   2D
+0143:  CLRF   2E
+0144:  CLRF   2F
+0145:  CLRF   30
+0146:  CLRF   31
+0147:  CLRF   32
+0148:  CLRF   33
+0149:  CLRF   34
+014A:  CLRF   35
+014B:  CLRF   36
+014C:  CLRF   37
+.................... int1 StateFloor[5] = {0}; 
+014D:  CLRF   38
+.................... int1 MotorCC = 0, MotorCW = 0, flag_MR = 1, flag_MF = 1; 
+....................  
+.................... void docadc(int8 Num_ch) 
+.................... { 
+....................    int8 f; 
+....................    for(f=0;f< Num_Ch;f++) 
+*
+0004:  CLRF   3C
+0005:  MOVF   3B,W
+0006:  SUBWF  3C,W
+0007:  BTFSC  03.0
+0008:  GOTO   023
+....................    { 
+....................    set_adc_channel(f);  
+0009:  RLF    3C,W
+000A:  MOVWF  77
+000B:  RLF    77,F
+000C:  RLF    77,F
+000D:  MOVLW  F8
+000E:  ANDWF  77,F
+000F:  MOVF   1F,W
+0010:  ANDLW  C7
+0011:  IORWF  77,W
+0012:  MOVWF  1F
+....................    delay_us(10);   
+0013:  MOVLW  05
+0014:  MOVWF  77
+0015:  DECFSZ 77,F
+0016:  GOTO   015
+0017:  GOTO   018
+....................    adc_buffer[f]= read_adc(); 
+0018:  MOVLW  21
+0019:  ADDWF  3C,W
+001A:  MOVWF  04
+001B:  BCF    03.7
+001C:  BSF    1F.2
+001D:  BTFSC  1F.2
+001E:  GOTO   01D
+001F:  MOVF   1E,W
+0020:  MOVWF  00
+0021:  INCF   3C,F
+0022:  GOTO   005
+....................    } 
+0023:  BCF    0A.3
+0024:  BCF    0A.4
+0025:  GOTO   17F (RETURN)
+.................... } 
+....................  
+.................... void Main_Control (void) 
+.................... {   
+....................    if(floor1 == 0)check_input[1]++; 
+*
+003B:  BTFSC  05.2
+003C:  GOTO   041
+003D:  INCF   2C,F
+003E:  BTFSC  03.2
+003F:  INCF   2D,F
+0040:  GOTO   044
+....................    else {check_input[1] = 0;StateFloor[1] = 0;} 
+0041:  CLRF   2D
+0042:  CLRF   2C
+0043:  BCF    38.1
+....................    if((check_input[1] >= FILTER_NUMBER)&&(floor1 == 0)){check_input[1] = FILTER_NUMBER;StateFloor[1] = 1;} 
+0044:  MOVF   2D,W
+0045:  SUBLW  06
+0046:  BTFSC  03.0
+0047:  GOTO   056
+0048:  XORLW  FF
+0049:  BTFSS  03.2
+004A:  GOTO   04F
+004B:  MOVF   2C,W
+004C:  SUBLW  CF
+004D:  BTFSC  03.0
+004E:  GOTO   056
+004F:  BTFSC  05.2
+0050:  GOTO   056
+0051:  MOVLW  07
+0052:  MOVWF  2D
+0053:  MOVLW  D0
+0054:  MOVWF  2C
+0055:  BSF    38.1
+....................     
+....................    if(floor2 == 0)check_input[2]++; 
+0056:  BTFSC  05.4
+0057:  GOTO   05C
+0058:  INCF   2E,F
+0059:  BTFSC  03.2
+005A:  INCF   2F,F
+005B:  GOTO   05F
+....................    else {check_input[2] = 0;StateFloor[2] = 0;} 
+005C:  CLRF   2F
+005D:  CLRF   2E
+005E:  BCF    38.2
+....................    if((check_input[2] >= FILTER_NUMBER)&&(floor2 == 0)){check_input[2] = FILTER_NUMBER;StateFloor[2] = 1;} 
+005F:  MOVF   2F,W
+0060:  SUBLW  06
+0061:  BTFSC  03.0
+0062:  GOTO   071
+0063:  XORLW  FF
+0064:  BTFSS  03.2
+0065:  GOTO   06A
+0066:  MOVF   2E,W
+0067:  SUBLW  CF
+0068:  BTFSC  03.0
+0069:  GOTO   071
+006A:  BTFSC  05.4
+006B:  GOTO   071
+006C:  MOVLW  07
+006D:  MOVWF  2F
+006E:  MOVLW  D0
+006F:  MOVWF  2E
+0070:  BSF    38.2
+....................     
+....................    if(floor3 == 0)check_input[3]++; 
+0071:  BTFSC  05.5
+0072:  GOTO   077
+0073:  INCF   30,F
+0074:  BTFSC  03.2
+0075:  INCF   31,F
+0076:  GOTO   07A
+....................    else {check_input[3] = 0;StateFloor[3] = 0;} 
+0077:  CLRF   31
+0078:  CLRF   30
+0079:  BCF    38.3
+....................    if((check_input[3] >= FILTER_NUMBER)&&(floor3 == 0)){check_input[3] = FILTER_NUMBER;StateFloor[3] = 1;} 
+007A:  MOVF   31,W
+007B:  SUBLW  06
+007C:  BTFSC  03.0
+007D:  GOTO   08C
+007E:  XORLW  FF
+007F:  BTFSS  03.2
+0080:  GOTO   085
+0081:  MOVF   30,W
+0082:  SUBLW  CF
+0083:  BTFSC  03.0
+0084:  GOTO   08C
+0085:  BTFSC  05.5
+0086:  GOTO   08C
+0087:  MOVLW  07
+0088:  MOVWF  31
+0089:  MOVLW  D0
+008A:  MOVWF  30
+008B:  BSF    38.3
+....................     
+....................    if(floor4 == 0)check_input[4]++; 
+008C:  BTFSC  07.0
+008D:  GOTO   092
+008E:  INCF   32,F
+008F:  BTFSC  03.2
+0090:  INCF   33,F
+0091:  GOTO   095
+....................    else {check_input[4] = 0;StateFloor[4] = 0;} 
+0092:  CLRF   33
+0093:  CLRF   32
+0094:  BCF    38.4
+....................    if((check_input[4] >= FILTER_NUMBER)&&(floor4 == 0)){check_input[4] = FILTER_NUMBER;StateFloor[4] = 1;} 
+0095:  MOVF   33,W
+0096:  SUBLW  06
+0097:  BTFSC  03.0
+0098:  GOTO   0A7
+0099:  XORLW  FF
+009A:  BTFSS  03.2
+009B:  GOTO   0A0
+009C:  MOVF   32,W
+009D:  SUBLW  CF
+009E:  BTFSC  03.0
+009F:  GOTO   0A7
+00A0:  BTFSC  07.0
+00A1:  GOTO   0A7
+00A2:  MOVLW  07
+00A3:  MOVWF  33
+00A4:  MOVLW  D0
+00A5:  MOVWF  32
+00A6:  BSF    38.4
+....................     
+....................    if(MF == 0){check_input[5]++; flag_MF = 0;} 
+00A7:  BTFSC  07.1
+00A8:  GOTO   0AE
+00A9:  INCF   34,F
+00AA:  BTFSC  03.2
+00AB:  INCF   35,F
+00AC:  BCF    39.3
+00AD:  GOTO   0B7
+....................    else{ 
+....................       check_input[5] = 0; 
+00AE:  CLRF   35
+00AF:  CLRF   34
+....................       if(flag_MF == 0) {delay_ms(100); flag_MF =1;} 
+00B0:  BTFSC  39.3
+00B1:  GOTO   0B6
+00B2:  MOVLW  64
+00B3:  MOVWF  3B
+00B4:  CALL   026
+00B5:  BSF    39.3
+....................       MotorCC =0; 
+00B6:  BCF    39.0
+....................          } 
+....................    if((check_input[5] >= FILTER_NUMBER)&&(MF == 0)){check_input[5] = FILTER_NUMBER;MotorCC = 1;} 
+00B7:  MOVF   35,W
+00B8:  SUBLW  06
+00B9:  BTFSC  03.0
+00BA:  GOTO   0C9
+00BB:  XORLW  FF
+00BC:  BTFSS  03.2
+00BD:  GOTO   0C2
+00BE:  MOVF   34,W
+00BF:  SUBLW  CF
+00C0:  BTFSC  03.0
+00C1:  GOTO   0C9
+00C2:  BTFSC  07.1
+00C3:  GOTO   0C9
+00C4:  MOVLW  07
+00C5:  MOVWF  35
+00C6:  MOVLW  D0
+00C7:  MOVWF  34
+00C8:  BSF    39.0
+....................     
+....................    if(MR == 0){check_input[6]++; flag_MR = 0;} 
+00C9:  BTFSC  07.3
+00CA:  GOTO   0D0
+00CB:  INCF   36,F
+00CC:  BTFSC  03.2
+00CD:  INCF   37,F
+00CE:  BCF    39.2
+00CF:  GOTO   0D9
+....................    else{ 
+....................       check_input[6] = 0; 
+00D0:  CLRF   37
+00D1:  CLRF   36
+....................       if(flag_MR == 0) {delay_ms(100); flag_MR =1;} 
+00D2:  BTFSC  39.2
+00D3:  GOTO   0D8
+00D4:  MOVLW  64
+00D5:  MOVWF  3B
+00D6:  CALL   026
+00D7:  BSF    39.2
+....................       MotorCW =0; 
+00D8:  BCF    39.1
+....................          } 
+....................    if((check_input[6] >= FILTER_NUMBER)&&(MR == 0)){check_input[6] = FILTER_NUMBER;MotorCW = 1;} 
+00D9:  MOVF   37,W
+00DA:  SUBLW  06
+00DB:  BTFSC  03.0
+00DC:  GOTO   0EB
+00DD:  XORLW  FF
+00DE:  BTFSS  03.2
+00DF:  GOTO   0E4
+00E0:  MOVF   36,W
+00E1:  SUBLW  CF
+00E2:  BTFSC  03.0
+00E3:  GOTO   0EB
+00E4:  BTFSC  07.3
+00E5:  GOTO   0EB
+00E6:  MOVLW  07
+00E7:  MOVWF  37
+00E8:  MOVLW  D0
+00E9:  MOVWF  36
+00EA:  BSF    39.1
+....................     
+....................    if((StateFloor[1] == 1)&&(StateFloor[2] == 0)&&(StateFloor[3] == 0)&&(StateFloor[4] == 0)) 
+00EB:  BTFSS  38.1
+00EC:  GOTO   0F6
+00ED:  BTFSC  38.2
+00EE:  GOTO   0F6
+00EF:  BTFSC  38.3
+00F0:  GOTO   0F6
+00F1:  BTFSC  38.4
+00F2:  GOTO   0F6
+....................    { 
+....................       PORTB = 0xf9;G = 1; 
+00F3:  MOVLW  F9
+00F4:  MOVWF  06
+00F5:  BSF    07.7
+....................    } 
+....................    if((StateFloor[1] == 0)&&(StateFloor[2] == 1)&&(StateFloor[3] == 0)&&(StateFloor[4] == 0)) 
+00F6:  BTFSC  38.1
+00F7:  GOTO   101
+00F8:  BTFSS  38.2
+00F9:  GOTO   101
+00FA:  BTFSC  38.3
+00FB:  GOTO   101
+00FC:  BTFSC  38.4
+00FD:  GOTO   101
+....................    { 
+....................       PORTB = 0xe4;G = 0; 
+00FE:  MOVLW  E4
+00FF:  MOVWF  06
+0100:  BCF    07.7
+....................    } 
+....................    if((StateFloor[1] == 0)&&(StateFloor[2] == 0)&&(StateFloor[3] == 1)&&(StateFloor[4] == 0)) 
+0101:  BTFSC  38.1
+0102:  GOTO   10C
+0103:  BTFSC  38.2
+0104:  GOTO   10C
+0105:  BTFSS  38.3
+0106:  GOTO   10C
+0107:  BTFSC  38.4
+0108:  GOTO   10C
+....................    { 
+....................       PORTB = 0xf0;G = 0; 
+0109:  MOVLW  F0
+010A:  MOVWF  06
+010B:  BCF    07.7
+....................    } 
+....................    if((StateFloor[1] == 0)&&(StateFloor[2] == 0)&&(StateFloor[3] == 0)&&(StateFloor[4] == 1)) 
+010C:  BTFSC  38.1
+010D:  GOTO   117
+010E:  BTFSC  38.2
+010F:  GOTO   117
+0110:  BTFSC  38.3
+0111:  GOTO   117
+0112:  BTFSS  38.4
+0113:  GOTO   117
+....................    { 
+....................       PORTB = 0xd9;G = 0; 
+0114:  MOVLW  D9
+0115:  MOVWF  06
+0116:  BCF    07.7
+....................    } 
+....................    if((MotorCC == 1)&&(MotorCW == 0)){CW = 1;CCW =0;} 
+0117:  BTFSS  39.0
+0118:  GOTO   11D
+0119:  BTFSC  39.1
+011A:  GOTO   11D
+011B:  BSF    07.4
+011C:  BCF    07.5
+....................    if((MotorCC == 0)&&(MotorCW == 1)){CW = 0;CCW =1;}  
+011D:  BTFSC  39.0
+011E:  GOTO   123
+011F:  BTFSS  39.1
+0120:  GOTO   123
+0121:  BCF    07.4
+0122:  BSF    07.5
+....................    if((MotorCC == 0)&&(MotorCW == 0)){CW = 0;CCW =0;}  
+0123:  BTFSC  39.0
+0124:  GOTO   129
+0125:  BTFSC  39.1
+0126:  GOTO   129
+0127:  BCF    07.4
+0128:  BCF    07.5
+0129:  BCF    0A.3
+012A:  BCF    0A.4
+012B:  GOTO   18C (RETURN)
+.................... } 
+.................... void main() 
+012C:  MOVF   03,W
+012D:  ANDLW  1F
+012E:  MOVWF  03
+012F:  CLRF   20
+0130:  BCF    39.0
+0131:  BCF    39.1
+0132:  BSF    39.2
+0133:  BSF    39.3
+0134:  MOVLW  FF
+0135:  MOVWF  3A
+0136:  BSF    03.5
+0137:  BSF    1F.0
+0138:  BSF    1F.1
+0139:  BSF    1F.2
+013A:  BCF    1F.3
+013B:  MOVLW  07
+013C:  MOVWF  1C
+013D:  BCF    03.7
+.................... { 
+....................    set_tris_c(0x0B); 
+*
+014E:  MOVLW  0B
+014F:  BSF    03.5
+0150:  MOVWF  07
+0151:  BCF    03.5
+0152:  MOVWF  3A
+....................    set_tris_a(0xff); 
+0153:  MOVLW  FF
+0154:  BSF    03.5
+0155:  MOVWF  05
+....................    set_tris_b(0x00); 
+0156:  MOVLW  00
+0157:  MOVWF  06
+....................    PORTC = 0x00;    
+0158:  BCF    03.5
+0159:  CLRF   07
+....................    PORTB = 0xff; 
+015A:  MOVLW  FF
+015B:  MOVWF  06
+....................    G = 0; 
+015C:  BCF    07.7
+....................    setup_adc_ports(AN0); 
+015D:  BSF    03.5
+015E:  BCF    1F.0
+015F:  BSF    1F.1
+0160:  BSF    1F.2
+0161:  BSF    1F.3
+....................    setup_adc(ADC_CLOCK_DIV_2); 
+0162:  BCF    1F.6
+0163:  BCF    03.5
+0164:  BCF    1F.6
+0165:  BCF    1F.7
+0166:  BSF    03.5
+0167:  BCF    1F.7
+0168:  BCF    03.5
+0169:  BSF    1F.0
+....................    setup_timer_1(T1_DISABLED); 
+016A:  CLRF   10
+....................    setup_timer_2(T2_DIV_BY_16,126,1); 
+016B:  MOVLW  00
+016C:  MOVWF  78
+016D:  IORLW  06
+016E:  MOVWF  12
+016F:  MOVLW  7E
+0170:  BSF    03.5
+0171:  MOVWF  12
+....................    setup_ccp1(CCP_PWM); 
+0172:  BCF    03.5
+0173:  BCF    3A.2
+0174:  MOVF   3A,W
+0175:  BSF    03.5
+0176:  MOVWF  07
+0177:  BCF    03.5
+0178:  BCF    07.2
+0179:  MOVLW  0C
+017A:  MOVWF  17
+....................    set_pwm1_duty(0); 
+017B:  CLRF   15
+....................    
+....................    while(true) 
+....................    { 
+....................       docadc(2); 
+017C:  MOVLW  02
+017D:  MOVWF  3B
+017E:  GOTO   004
+....................       val = adc_buffer[0]/2; 
+017F:  BCF    03.0
+0180:  RRF    21,W
+0181:  MOVWF  20
+....................       current_feed = adc_buffer[1]; 
+0182:  MOVF   22,W
+0183:  MOVWF  29
+....................       delay_us(10); 
+0184:  MOVLW  05
+0185:  MOVWF  77
+0186:  DECFSZ 77,F
+0187:  GOTO   186
+0188:  GOTO   189
+....................       set_pwm1_duty(val);       
+0189:  MOVF   20,W
+018A:  MOVWF  15
+....................       Main_Control(); 
+018B:  GOTO   03B
+018C:  GOTO   17C
+....................    } 
+.................... } 
+018D:  SLEEP
+
+Configuration Fuses:
+   Word  1: 3F3A   HS NOWDT NOPUT NOBROWNOUT NOLVP NOCPD NOWRT NODEBUG NOPROTECT

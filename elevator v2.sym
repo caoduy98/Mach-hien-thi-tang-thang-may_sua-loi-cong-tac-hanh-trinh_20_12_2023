@@ -1,0 +1,89 @@
+004-005 @READ_PROGRAM_MEMORY8.P1
+004-005 @WRITE_PROGRAM_MEMORY8.P2
+005     PORTA
+005.2   floor1
+005.4   floor2
+005.5   floor3
+006     PORTB
+007     PORTC
+007.0   floor4
+007.1   MF
+007.3   MR
+007.4   CW
+007.5   CCW
+007.6   ERROR
+007.7   G
+015     CCP_1
+015     CCP_1_LOW
+016     CCP_1_HIGH
+01B     CCP_2_LOW
+01B     CCP_2
+01C     CCP_2_HIGH
+020     val
+021-028 adc_buffer
+029     current_feed
+02A-037 check_input
+038     StateFloor
+039.0   MotorCC
+039.1   MotorCW
+039.2   flag_MR
+039.3   flag_MF
+03A     @TRIS_C
+03B     @delay_ms1.P1
+03B     docadc.Num_ch
+03B     Main_Control.@SCRATCH1
+03C     docadc.f
+03C     Main_Control.@SCRATCH2
+03D     docadc.@SCRATCH1
+03D     Main_Control.@SCRATCH3
+03E     docadc.@SCRATCH2
+03E     Main_Control.@SCRATCH4
+077     @SCRATCH
+078     @SCRATCH
+078     _RETURN_
+079     @SCRATCH
+07A     @SCRATCH
+09C.6   C1OUT
+09C.7   C2OUT
+10D-10E @WRITE_PROGRAM_MEMORY8.P1
+10D-10E @READ_PROGRAM_MEMORY8.P2
+
+ROM Allocation:
+000004  docadc
+000026  @delay_ms1
+00003B  Main_Control
+00012C  MAIN
+00012C  @cinit1
+00013D  @cinit2
+
+Project Directory:
+    D:\Code\Mach hien thi tang_sua loi cong tac hanh trinh_20_12_2023\Mach hien thi tang\
+
+Project Files:
+    elevator v2.c                                           [20-Dec-23 13:52  CRC=14E88527]
+    C:\Program Files (x86)\PICC\Devices\16f876a.h           [12-Nov-13 14:35  CRC=7FE1E080]
+
+Source signature=14AC4627
+
+Units:
+    elevator v2 (main)
+
+Compiler Settings:
+    Processor:      PIC16F876A
+    Pointer Size:   16
+    ADC Range:      0-255
+    Opt Level:      9
+    Short,Int,Long: UNSIGNED: 1,8,16
+    Float,Double:   32,32
+
+Output Files:
+    XREF file:   elevator v2.xsym
+    Errors:      elevator v2.err
+    Ext Symbols: elevator v2.esym
+    INHX8:       elevator v2.hex
+    Symbols:     elevator v2.sym
+    List:        elevator v2.lst
+    Debug/COFF:  elevator v2.cof
+    Project:     elevator v2.ccspjt
+    Call Tree:   elevator v2.tre
+    Statistics:  elevator v2.STA

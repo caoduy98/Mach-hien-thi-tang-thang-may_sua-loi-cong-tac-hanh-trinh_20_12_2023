@@ -1,0 +1,72 @@
+[PROJECT]
+Target=elevator v2.hex
+Development_Mode=
+Processor_Text=PIC16F876A
+ToolSuite=CCS
+Processor=0x876A
+CCSVersion=5.015
+Compiler=PCM
+[C:\Users\HUYTRONG\Desktop\Thang may\elevator v2]
+Type=4
+Path=
+FileList=
+BuildTool=
+OptionString=
+AdditionalOptionString=
+[mru-list]
+1=elevator v2.c
+[Windows]
+0=0000 %S 0 0 796 451 3 0
+[Opened Files]
+1=elevator v2.c
+2=C:\Program Files (x86)\PICC\Devices\16f876a.h
+3=
+4=
+t1=111
+Count=1
+
+[ProjectLog]
+Days=3
+D1=06-06-2022
+D1_L=2
+D1_L1=[57667]Project Opened.
+D1_L2=[61506]Project Closed.
+D2=07-06-2022
+D2_L=17
+D2_L1=[57445]Project Opened.
+D2_L2=[57453]Project Closed.
+D2_L3=[57453]Project Opened.
+D2_L4=[57478]Started Editing.
+D2_L5=[57518]Project Closed.
+D2_L6=[57526]Project Opened.
+D2_L7=[57572]Project Closed.
+D2_L8=[57599]Project Opened.
+D2_L9=[57640]Project Closed.
+D2_L10=[57649]Project Opened.
+D2_L11=[57736]Started Editing.
+D2_L12=[58120]Stopped Editing.
+D2_L13=[66742]Started Editing.
+D2_L14=[68677]Stopped Editing.
+D2_L15=[68702]Started Editing.
+D2_L16=[69162]Stopped Editing.
+TotalEdit=32
+TotalDebug=0
+D2_E=32
+D2_D=0
+D2_L17=[69740]Project Closed.
+D3=19-12-2023
+D3_L=2
+D3_L1=[58330]Project Opened.
+D3_L2=[58357]Project Closed.
+[Target Data]
+FileList=elevator v2.c
+[elevator v2.c]
+Type=4
+
+[defines]
+buildcount=25
+[Directories]
+Include=C:\Program Files (x86)\PICC\Devices\;C:\Program Files (x86)\PICC\DriversC:\Program Files (x86)\PICC\Devices\;C:\Program Files (x86)\PICC\Drivers\
+[Units]
+Count=1
+1=elevator v2 (main)
